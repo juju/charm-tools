@@ -1049,7 +1049,7 @@ class WheelhouseTactic(ExactMatch, Tactic):
     Tactic to process the ``wheelhouse.txt`` file and build a source-only
     wheelhouse of Python packages in the charm's ``wheelhouse/`` directory.
 
-    Considers the build constraints provided in the ``wheelhouse-constraints.txt`` file if present.
+    Apply build constraints from ``wheelhouse-constraints.txt`` if present.
     """
     kind = "dynamic"
     FILENAME = 'wheelhouse.txt'
@@ -1102,7 +1102,7 @@ class WheelhouseTactic(ExactMatch, Tactic):
         """Combine the current layer's  WheelhouseTactic with the previous
         WheelhouseTactic from the lower layers.
 
-        :param existing:  WheelhouseTactic from the lower layers to combine with
+        :param existing: WheelhouseTactic from the lower layers
         :type existing: WheelhouseTactic
         :returns: Combined WheelhouseTactic
         :rtype: WheelhouseTactic
@@ -1395,8 +1395,7 @@ class WheelhouseTactic(ExactMatch, Tactic):
         for line in self.lines or []:
             log.debug('  %s', line.strip())
 
-        # For duplicate constraints of the same package, the constraint from
-        # the last layer takes precedence over the constraints from lower layers
+        # The last layer to constrain a package takes precedence.
         log.debug('Processing constraints:')
         # Add default constraints if not already present
         if not self.cons_lines:
