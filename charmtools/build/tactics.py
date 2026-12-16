@@ -1215,17 +1215,17 @@ class WheelhouseTactic(ExactMatch, Tactic):
             # put in a temp dir first to ensure we track all of the files
             _no_binary_opts = ('--no-binary', ':all:')
             _ignore_requires_python = ('--ignore-requires-python', )
+            build_wheels = self.binary_build_from_source or self.binary_build
             env = self._get_env()
-            try:
-                if self.binary_build_from_source or self.binary_build:
-                    # Handle constraints
-                    if constraints:
-                        env['PIP_CONSTRAINT'] = constraints
-                        env['PIP_BUILD_CONSTRAINT'] = constraints
-                    else:
-                        env.pop('PIP_CONSTRAINT', None)
-                        env.pop('PIP_BUILD_CONSTRAINT', None)
+            if constraints:
+                env['PIP_CONSTRAINT'] = constraints
+                env['PIP_BUILD_CONSTRAINT'] = constraints
+            elif build_wheels:
+                env.pop('PIP_CONSTRAINT', None)
+                env.pop('PIP_BUILD_CONSTRAINT', None)
 
+            try:
+                if build_wheels:
                     self._pip('wheel',
                               *_no_binary_opts
                               if self.binary_build_from_source else tuple(),
