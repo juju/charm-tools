@@ -1010,7 +1010,6 @@ def make_url_from_lock_for_layer(lock_spec, use_branches=False):
 
 
 def configLogging(build):
-    global log
     logging.captureWarnings(True)
     term = os.environ.get('TERM')
     if term and term.startswith('screen.'):

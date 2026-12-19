@@ -21,7 +21,7 @@ except Exception:
     version = 'unknown'
 
 parts = version.split('-', 2)
-# Convert git describe to PEP 440: e.g. '3.0.8-12-gea043cd' -> '3.0.8.post12+gea043cd'
+# Convert git describe output to a PEP 440 version.
 m = re.match(r'^(\d+\.\d+\.\d+)-.*(\d+)-g(.+)$', version)
 if m:
     version = '{}.post{}+g{}'.format(m.group(1), m.group(2), m.group(3))
@@ -43,7 +43,11 @@ if version == 'unknown':
 else:
     # during build; update cached VERSION
     if len(parts) >= 3:
-        info = {'version': version, 'git': '+' + parts[1] + '-' + parts[2], 'gitn': parts[1]}
+        info = {
+            'version': version,
+            'git': '+' + parts[1] + '-' + parts[2],
+            'gitn': parts[1],
+        }
     else:
         info = {'version': version, 'git': '', 'gitn': 0}
 
