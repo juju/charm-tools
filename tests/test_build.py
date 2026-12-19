@@ -599,27 +599,28 @@ class TestBuild(unittest.TestCase):
         venv_dir = path(tempfile.mkdtemp())
         wh._venv = venv_dir
 
-        # capture env passed to Process
-        captured = {}
-
-        def _side(*a, **kw):
-            captured['env'] = kw.get('env')
-            return lambda: mock.Mock(exit_code=0, output='')
-
-        Process.side_effect = _side
-
-        # Calling _add will set PIP_CONSTRAINT / PIP_BUILD_CONSTRAINT in env
-        wh._add(self.build_dir / 'wheelhouse', '-r',
-                str(self.build_dir / wh.CONS_FILENAME),
-                constraints=(self.build_dir / wh.CONS_FILENAME))
-
-        self.assertIn('PIP_CONSTRAINT', captured['env'])
-        self.assertIn('PIP_BUILD_CONSTRAINT', captured['env'])
-
-        self.assertEqual(captured['env']['PIP_CONSTRAINT'],
-                         str(self.build_dir / wh.CONS_FILENAME))
-        self.assertEqual(captured['env']['PIP_BUILD_CONSTRAINT'],
-                         str(self.build_dir / wh.CONS_FILENAME))
+        Process.return_value.return_value = mock.Mock(exit_code=0, output='')
+        merged = self.build_dir / wh.CONS_FILENAME
+        inherited = {
+            'PIP_CONSTRAINT': 'host-constraints.txt',
+            'PIP_BUILD_CONSTRAINT': 'host-build-constraints.txt',
+        }
+        wh.binary_build_from_source = False
+        for binary, command in ((False, 'download'), (True, 'wheel')):
+            wh.binary_build = binary
+            for constraints in (merged, None):
+                with self.subTest(command=command, constraints=constraints):
+                    Process.reset_mock()
+                    with mock.patch.dict(os.environ, inherited):
+                        wh._add(self.build_dir / 'wheelhouse', '-r',
+                                str(self.build_dir / 'wheelhouse.txt'),
+                                constraints=constraints)
+                    Process.assert_called_once()
+                    args, kwargs = Process.call_args
+                    self.assertIn('pip3 ' + command + ' ', args[0][-1])
+                    for key, value in inherited.items():
+                        expected = str(constraints) if constraints else value
+                        self.assertEqual(kwargs['env'][key], expected)
 
     @mock.patch.object(build.tactics, 'log')
     @mock.patch.object(build.tactics.YAMLTactic, 'read',

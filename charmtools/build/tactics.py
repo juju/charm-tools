@@ -1216,16 +1216,13 @@ class WheelhouseTactic(ExactMatch, Tactic):
             _no_binary_opts = ('--no-binary', ':all:')
             _ignore_requires_python = ('--ignore-requires-python', )
             env = self._get_env()
+            # Per-layer builds have no merged file. Keep the host constraints.
+            if constraints:
+                env['PIP_CONSTRAINT'] = constraints
+                env['PIP_BUILD_CONSTRAINT'] = constraints
+
             try:
                 if self.binary_build_from_source or self.binary_build:
-                    # Handle constraints
-                    if constraints:
-                        env['PIP_CONSTRAINT'] = constraints
-                        env['PIP_BUILD_CONSTRAINT'] = constraints
-                    else:
-                        env.pop('PIP_CONSTRAINT', None)
-                        env.pop('PIP_BUILD_CONSTRAINT', None)
-
                     self._pip('wheel',
                               *_no_binary_opts
                               if self.binary_build_from_source else tuple(),
