@@ -1049,7 +1049,7 @@ class WheelhouseTactic(ExactMatch, Tactic):
     Tactic to process the ``wheelhouse.txt`` file and build a source-only
     wheelhouse of Python packages in the charm's ``wheelhouse/`` directory.
 
-    Apply build constraints from ``wheelhouse-constraints.txt`` if present.
+    Considers the build constraints provided in the ``wheelhouse-constraints.txt`` file if present.
     """
     kind = "dynamic"
     FILENAME = 'wheelhouse.txt'
@@ -1102,7 +1102,7 @@ class WheelhouseTactic(ExactMatch, Tactic):
         """Combine the current layer's  WheelhouseTactic with the previous
         WheelhouseTactic from the lower layers.
 
-        :param existing: WheelhouseTactic from the lower layers
+        :param existing:  WheelhouseTactic from the lower layers to combine with
         :type existing: WheelhouseTactic
         :returns: Combined WheelhouseTactic
         :rtype: WheelhouseTactic
@@ -1215,17 +1215,14 @@ class WheelhouseTactic(ExactMatch, Tactic):
             # put in a temp dir first to ensure we track all of the files
             _no_binary_opts = ('--no-binary', ':all:')
             _ignore_requires_python = ('--ignore-requires-python', )
-            build_wheels = self.binary_build_from_source or self.binary_build
             env = self._get_env()
+            # Per-layer builds have no merged file. Keep the host constraints.
             if constraints:
                 env['PIP_CONSTRAINT'] = constraints
                 env['PIP_BUILD_CONSTRAINT'] = constraints
-            elif build_wheels:
-                env.pop('PIP_CONSTRAINT', None)
-                env.pop('PIP_BUILD_CONSTRAINT', None)
 
             try:
-                if build_wheels:
+                if self.binary_build_from_source or self.binary_build:
                     self._pip('wheel',
                               *_no_binary_opts
                               if self.binary_build_from_source else tuple(),
@@ -1395,7 +1392,8 @@ class WheelhouseTactic(ExactMatch, Tactic):
         for line in self.lines or []:
             log.debug('  %s', line.strip())
 
-        # The last layer to constrain a package takes precedence.
+        # For duplicate constraints of the same package, the constraint from
+        # the last layer takes precedence over the constraints from lower layers
         log.debug('Processing constraints:')
         # Add default constraints if not already present
         if not self.cons_lines:

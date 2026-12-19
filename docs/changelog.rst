@@ -4,6 +4,9 @@ Changelog
 Current release
 ^^^^^^^^^^^^
 
+* Apply wheelhouse constraints to ``pip download`` by default. Requirements
+  that conflict with layer constraints or the default ``setuptools<82`` cap
+  can now fail dependency resolution (#697).
 * Add ability to specify constraints for `WheelhouseTactic` (#693)
 * Fix `charm-tools` version (#692)
 * Pin `setuptools` < 82 and drop archived `vergit` dependency (#689)

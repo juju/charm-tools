@@ -35,7 +35,7 @@ try:
 
         try:
             return eps.get(group, [])
-        except Exception:
+        except:
             return []
 except ImportError:
     from pkg_resources import iter_entry_points
